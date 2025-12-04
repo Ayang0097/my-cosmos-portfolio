@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Scroll Test</title>
+  <style>
+    body { height: 3000px; margin: 0; padding: 20px; background: #000; color: #fff; }
+    .info { position: fixed; top: 10px; left: 10px; background: rgba(0,0,0,0.8); padding: 10px; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <div class="info" id="info">Scroll position: 0</div>
+  <h1>Test Scroll (open console)</h1>
+  
+  <script>
+    let scrollAmountRef = 0;
+    let isCustomScrollActive = true;
+    
+    function handleWheel(e) {
+      console.log('handleWheel:', { scrollY: window.scrollY, scrollAmountRef, delta: e.deltaY });
+      
+      if (scrollAmountRef < 850) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        if (e.deltaY > 0) {
+          scrollAmountRef = Math.min(scrollAmountRef + Math.abs(e.deltaY), 850);
+        } else {
+          scrollAmountRef = Math.max(scrollAmountRef - Math.abs(e.deltaY), 0);
+        }
+        
+        window.scrollTo({ top: scrollAmountRef, behavior: 'auto' });
+        document.getElementById('info').textContent = `Custom scroll: ${scrollAmountRef}px (active: ${isCustomScrollActive})`;
+        
+        if (scrollAmountRef >= 850 && isCustomScrollActive) {
+          setTimeout(() => {
+            window.removeEventListener('wheel', handleWheel);
+            isCustomScrollActive = false;
+            console.log('✅ Removed wheel listener at 850px');
+          }, 0);
+        }
+      }
+    }
+    
+    function handleScroll() {
+      const scrollY = window.scrollY;
+      console.log('handleScroll:', { scrollY, scrollAmountRef, isCustomScrollActive });
+      
+      if (scrollY < 850) {
+        scrollAmountRef = scrollY;
+        
+        if (!isCustomScrollActive) {
+          window.addEventListener('wheel', handleWheel, { passive: false });
+          isCustomScrollActive = true;
+          console.log('🔄 Re-added wheel listener');
+        }
+        
+        document.getElementById('info').textContent = `Scroll: ${scrollY}px (custom active: ${isCustomScrollActive})`;
+      } else {
+        document.getElementById('info').textContent = `Scroll: ${scrollY}px (native scrolling)`;
+      }
+    }
+    
+    window.addEventListener('wheel', handleWheel, { passive: false });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    
+    console.log('Test page loaded. Try scrolling!');
+  </script>
+</body>
+</html>
